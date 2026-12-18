@@ -1,0 +1,74 @@
+name: Build offline app
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install test tools
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Build the offline app
+        run: bash scripts/build.sh
+
+      - name: Offline end-to-end test
+        run: node tests/offline-smoke.mjs
+
+      - name: Upload zip for Windows and Mac
+        uses: actions/upload-artifact@v4
+        with:
+          name: BotWorksCrew-FirstShift-offline
+          path: dist/BotWorksCrew-FirstShift-offline.zip
+          compression-level: 0
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            dist/test-results
+            .work/staticpkg.log
+
+      - name: Upload site for GitHub Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/app/botworks_crew
+
+  # Publishes the installable web app. Needs Pages switched on once:
+  # repository Settings > Pages > Source: GitHub Actions. Until then this
+  # job fails and the build job above still passes.
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

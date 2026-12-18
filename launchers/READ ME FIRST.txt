@@ -1,0 +1,31 @@
+BotWorks Crew: First Shift - offline test build
+================================================
+
+This folder runs the app on one computer with no internet.
+
+Windows
+  Double-click "Start BotWorks Crew (Windows)".
+  A small black window opens and then your browser. Keep the black window
+  open while you work.
+
+Mac
+  Double-click "Start BotWorks Crew (Mac)".
+  The first time, macOS may refuse because the file came from the internet.
+  Right-click the file, choose Open, then Open again.
+
+Then
+  Use Chrome or Edge. The app opens at http://localhost:8377@BASE@/
+  Programs are saved in that browser on that computer.
+
+Chromebooks
+  This folder does not work on a Chromebook. Use the installable web app:
+  open the hosted link once while online, wait for "Ready to use offline",
+  then choose Install. After that it works with no internet.
+
+Sending a program to a micro:bit
+  Connect the micro:bit with a USB cable. Press Download and pair it, or
+  choose "Download as File" from the three-dot button next to Download and
+  drag the .hex file onto the MICROBIT drive.
+
+Do not double-click index.html inside the app folder. Browsers block the
+editor when it is opened straight from a file.

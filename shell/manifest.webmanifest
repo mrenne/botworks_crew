@@ -1,0 +1,16 @@
+{
+    "name": "BotWorks Crew: First Shift",
+    "short_name": "BotWorks Crew",
+    "description": "Robotics missions for micro:bit robots. Works offline once installed.",
+    "id": "@BASE@/",
+    "start_url": "@BASE@/index.html",
+    "scope": "@BASE@/",
+    "display": "standalone",
+    "background_color": "#10243a",
+    "theme_color": "#10243a",
+    "icons": [
+        { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

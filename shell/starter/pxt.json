@@ -1,0 +1,15 @@
+{
+    "name": "Cutebot starter",
+    "description": "BotWorks Crew offline test program",
+    "dependencies": {
+        "core": "*",
+        "radio": "*",
+        "microphone": "*",
+        "microbit-robot": "*"
+    },
+    "files": [
+        "main.blocks",
+        "main.ts"
+    ],
+    "preferredEditor": "blocksprj"
+}

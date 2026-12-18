@@ -1,0 +1,18 @@
+{
+  "pxt-microbit": {
+    "repo": "https://github.com/microsoft/pxt-microbit.git",
+    "tag": "v9.1.3",
+    "commit": "e038966c4f138222958b71ea810ee65b0761efcf",
+    "npm": "pxt-microbit@9.1.3"
+  },
+  "microbit-robot": {
+    "repo": "https://github.com/microsoft/microbit-robot.git",
+    "tag": "v2.7.4",
+    "commit": "589d35854c63e554a846a8d5d95c361f049c306b"
+  },
+  "pxt-ws2812b": {
+    "repo": "https://github.com/microsoft/pxt-ws2812b.git",
+    "tag": "v0.1.2",
+    "commit": "967493acf2804ddd2f2ce8e3819548e923c6397f"
+  }
+}
