@@ -98,7 +98,7 @@ Saved programs live in the browser per address. The hosted app and the zip copy 
 | Flash the downloaded `.hex` to a micro:bit V2 on a Cutebot, by drag and drop and by WebUSB pairing | Nothing here can prove the program moves real motors |
 | Install the web app on a school-managed Chromebook, switch off Wi-Fi, reopen | Managed devices can block installs or clear storage |
 | Run the other start file (one system is confirmed by the owner, the other is not), and both on school-managed machines | Script blocking, Gatekeeper, and the Ruby path are untested |
-| Check the GitHub Pages deploy after merge | Needs Pages switched on: Settings > Pages > Source: GitHub Actions |
+| Publish the installable web app, when ready | Off by default. Switch Pages on (Settings > Pages > Source: GitHub Actions) and add the repository variable `PUBLISH_WEB_APP` = `true`; the next build on `main` then publishes it |
 
 ## Recommendation for Phase 2
 

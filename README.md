@@ -34,7 +34,7 @@ Upstream versions are pinned in `upstream.json`. Set `BASE_PATH` if the app will
 | `shell/` | Launch page, service worker, web app manifest, icons, starter program |
 | `launchers/` | Start files and read-me that go into the zip |
 | `tests/offline-smoke.mjs` | Loads the app, stops the server, checks simulator and `.hex` download |
-| `.github/workflows/build.yml` | Builds and tests on every push; publishes to GitHub Pages from `main` |
+| `.github/workflows/build.yml` | Builds and tests on every push; publishes to GitHub Pages from `main` only when the repository variable `PUBLISH_WEB_APP` is `true` (off by default) |
 
 ## Credits
 

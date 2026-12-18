@@ -51,16 +51,19 @@ jobs:
             .work/staticpkg.log
 
       - name: Upload site for GitHub Pages
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PUBLISH_WEB_APP == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist/app/botworks_crew
 
-  # Publishes the installable web app. Needs Pages switched on once:
-  # repository Settings > Pages > Source: GitHub Actions. Until then this
-  # job fails and the build job above still passes.
+  # Publishes the installable web app to GitHub Pages. Off by default: this
+  # job is skipped until the owner opts in with both of these, once:
+  #   1. Settings > Pages > Source: GitHub Actions
+  #   2. Settings > Secrets and variables > Actions > Variables:
+  #      add a repository variable PUBLISH_WEB_APP with the value true
+  # Delete the variable to stop publishing new builds.
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PUBLISH_WEB_APP == 'true'
     needs: build
     runs-on: ubuntu-latest
     permissions:
