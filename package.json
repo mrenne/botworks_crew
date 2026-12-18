@@ -1,0 +1,14 @@
+{
+    "name": "botworks-crew",
+    "version": "0.1.0",
+    "private": true,
+    "description": "BotWorks Crew: First Shift - offline robotics missions for micro:bit robots",
+    "scripts": {
+        "build": "bash scripts/build.sh",
+        "serve": "node scripts/serve.mjs",
+        "test": "node tests/offline-smoke.mjs"
+    },
+    "devDependencies": {
+        "playwright": "1.63.0"
+    }
+}

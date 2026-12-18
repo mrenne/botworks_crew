@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BotWorks Crew: First Shift</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#10243a">
+<style>
+    :root { --navy: #10243a; --deep: #0b1626; --amber: #f2b632; --mint: #6fe3c1; --ink: #e8eef5; --muted: #9db0c4; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { display: flex; flex-direction: column; background: var(--deep); color: var(--ink);
+        font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    header { display: flex; align-items: center; gap: 14px; padding: 8px 14px; background: var(--navy); flex-wrap: wrap; }
+    header img { width: 34px; height: 34px; border-radius: 8px; }
+    h1 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: .01em; }
+    h1 small { font-weight: 400; color: var(--muted); margin-left: 8px; font-size: 13px; }
+    .spacer { flex: 1; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+        background: var(--deep); color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .pill::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+    .pill[data-state="saving"]::before { background: var(--amber); }
+    .pill[data-state="ready"] { color: var(--ink); }
+    .pill[data-state="ready"]::before { background: var(--mint); }
+    .pill[data-state="error"]::before { background: #ff7b6b; }
+    button { font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 8px; border: 1px solid #2c4664;
+        background: transparent; color: var(--ink); cursor: pointer; }
+    button:hover { background: #183150; }
+    button.primary { background: var(--amber); border-color: var(--amber); color: var(--deep); font-weight: 650; }
+    button.primary:hover { background: #ffc94d; }
+    button[hidden] { display: none; }
+    main { flex: 1; min-height: 0; position: relative; background: #fff; }
+    iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    footer { padding: 4px 14px; font-size: 12px; color: var(--muted); background: var(--navy); }
+    footer a { color: var(--ink); }
+</style>
+</head>
+<body>
+<header>
+    <img src="icons/icon-192.png" alt="">
+    <h1>BotWorks Crew: First Shift <small>offline test build</small></h1>
+    <span class="spacer"></span>
+    <span class="pill" id="offline" data-state="checking">Checking offline copy</span>
+    <button id="install" class="primary" hidden>Install app</button>
+    <button id="reset" title="Throw away the current program and load the Cutebot starter again">Reset to starter</button>
+</header>
+<main>
+    <iframe id="editor" title="Code editor" allow="usb; serial; bluetooth; microphone"></iframe>
+</main>
+<footer>Build @BUILD_ID@ · @VERSIONS@ · Built with Microsoft MakeCode. Not affiliated with or endorsed by Microsoft or the Micro:bit Educational Foundation. <a href="licenses/README.txt" target="_blank" rel="noopener">Open-source licences</a></footer>
+
+<script>
+"use strict";
+const SAVE_KEY = "botworks.spike.project";
+const frame = document.getElementById("editor");
+const pill = document.getElementById("offline");
+
+// ---- Offline copy -------------------------------------------------------
+function setOffline(state, text) { pill.dataset.state = state; pill.textContent = text; }
+if (!("serviceWorker" in navigator)) {
+    setOffline("error", "This browser cannot save an offline copy");
+} else if (location.protocol === "file:") {
+    setOffline("error", "Open with the Start file, not by double-clicking index.html");
+} else {
+    new BroadcastChannel("botworks-sw").onmessage = ev => {
+        const m = ev.data;
+        if (m.state === "saving") setOffline("saving", `Saving for offline use: ${Math.floor(100 * m.done / m.total)}%`);
+        else if (m.state === "ready") setOffline("ready", "Ready to use offline");
+        else if (m.state === "error") setOffline("error", "Offline copy failed. Reload to try again.");
+    };
+    navigator.serviceWorker.register("sw.js").then(async reg => {
+        await navigator.serviceWorker.ready;
+        (reg.active || navigator.serviceWorker.controller).postMessage("status");
+        // Ask the browser not to clear the saved copy when the disk gets full.
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+    }).catch(err => setOffline("error", "Offline copy failed: " + err.message));
+}
+
+// ---- Install as an app --------------------------------------------------
+let installPrompt;
+const installButton = document.getElementById("install");
+addEventListener("beforeinstallprompt", ev => { ev.preventDefault(); installPrompt = ev; installButton.hidden = false; });
+addEventListener("appinstalled", () => { installButton.hidden = true; });
+installButton.onclick = async () => { if (installPrompt) { installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; installButton.hidden = true; } };
+
+// ---- Editor in an iframe, driven by this page ---------------------------
+// The editor runs in MakeCode "controller" mode: it asks this page for the
+// workspace and hands every save back to us. Phase 2 turns this into the
+// mission and team-profile storage.
+const starter = Promise.all(["main.ts", "pxt.json"].map(f => fetch("starter/" + f).then(r => r.text())))
+    .then(([ts, cfg]) => ({ "main.blocks": "", "main.ts": ts, "pxt.json": cfg }));
+
+function savedProject() {
+    try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return null; }
+}
+const send = msg => frame.contentWindow.postMessage(msg, location.origin);
+async function loadProject(text) {
+    send({ type: "pxteditor", action: "importproject", project: { text: text || await starter } });
+}
+
+let editorReady = false;
+addEventListener("message", ev => {
+    if (ev.source !== frame.contentWindow || ev.origin !== location.origin) return;
+    const msg = ev.data;
+    if (!msg || msg.type !== "pxthost") return;
+    switch (msg.action) {
+        case "workspacesync":
+            // No project list: this page decides what the editor opens.
+            send({ type: "pxthost", id: msg.id, success: true, projects: [] });
+            break;
+        case "newproject":
+        case "workspaceloaded":
+            if (msg.response) send({ type: "pxthost", id: msg.id, success: true });
+            if (!editorReady) { editorReady = true; loadProject(savedProject()); }
+            break;
+        case "workspacesave":
+            if (msg.project && msg.project.text && msg.project.text["pxt.json"]
+                && /microbit-robot/.test(msg.project.text["pxt.json"]))
+                localStorage.setItem(SAVE_KEY, JSON.stringify(msg.project.text));
+            break;
+        default:
+            if (msg.response) send({ type: "pxthost", id: msg.id, success: true });
+    }
+    window.dispatchEvent(new CustomEvent("botworks-host-message", { detail: msg }));
+});
+
+document.getElementById("reset").onclick = () => {
+    if (!confirm("Throw away the current program and load the Cutebot starter again?")) return;
+    localStorage.removeItem(SAVE_KEY);
+    loadProject(null);
+};
+
+frame.src = "editor/index.html?controller=1";
+</script>
+</body>
+</html>
