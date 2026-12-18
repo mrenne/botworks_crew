@@ -4,7 +4,7 @@
 
 **Result: it works in both forms.** One build gives an installable offline web app (for Chromebooks, hostable on GitHub Pages) and a 15 MB zip with start files for Windows and Mac. In both, students write MakeCode blocks, the program drives a simulated Cutebot, and Download produces a `.hex` file, all with no network.
 
-What is not proven yet needs hands and hardware: flashing a real micro:bit V2 on a Cutebot, installing on a school Chromebook, and running the start files on real Windows and macOS machines. See [What still needs a person](#what-still-needs-a-person).
+The project owner has run the zip on their own computer and reported that it works. What is not proven yet needs hands and hardware: flashing a real micro:bit V2 on a Cutebot, installing on a school Chromebook, and running the start files on school-managed Windows and macOS machines. See [What still needs a person](#what-still-needs-a-person).
 
 ![The offline app with the server switched off: Cutebot starter program as blocks, micro:bit simulator, robot simulator](images/phase-1-offline-editor.png)
 
@@ -46,7 +46,9 @@ Browsers block the editor when it is opened from a file path. The zip therefore 
 - **Windows:** a `.bat` that runs a small PowerShell script. PowerShell ships with Windows 10 and 11, so nothing is installed.
 - **Mac:** a `.command` script that uses the Ruby that ships with macOS, or Python 3 if present.
 
-Both passed the full offline test here, the Windows one under PowerShell 7 on Linux and the Mac one through its Python path. Neither has run on a real Windows or Mac machine. Likely friction: school Windows machines that block scripts, and macOS Gatekeeper refusing a downloaded `.command` until the teacher right-clicks and chooses Open.
+Both passed the full offline test here, the Windows one under PowerShell 7 on Linux and the Mac one through its Python path.
+
+On 2026-12-18 the project owner unzipped the build on their own computer and reported "Yes, it works." That is the first run on a real machine. Not recorded yet: which system it was (Windows or Mac), and whether Download and a run with Wi-Fi off were tried. Whichever start file that was, the other one has still not run on a real machine. Likely friction: school Windows machines that block scripts, and macOS Gatekeeper refusing a downloaded `.command` until the teacher right-clicks and chooses Open.
 
 **Recommendation:** treat the installable web app as the main route on every platform, including Windows and Mac (Chrome and Edge install it the same way). Keep the zip for machines that can never go online.
 
@@ -95,7 +97,7 @@ Saved programs live in the browser per address. The hosted app and the zip copy 
 | --- | --- |
 | Flash the downloaded `.hex` to a micro:bit V2 on a Cutebot, by drag and drop and by WebUSB pairing | Nothing here can prove the program moves real motors |
 | Install the web app on a school-managed Chromebook, switch off Wi-Fi, reopen | Managed devices can block installs or clear storage |
-| Run both start files on real Windows 10/11 and macOS | Script blocking, Gatekeeper, and the Ruby path are untested |
+| Run the other start file (one system is confirmed by the owner, the other is not), and both on school-managed machines | Script blocking, Gatekeeper, and the Ruby path are untested |
 | Check the GitHub Pages deploy after merge | Needs Pages switched on: Settings > Pages > Source: GitHub Actions |
 
 ## Recommendation for Phase 2
