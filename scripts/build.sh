@@ -21,13 +21,26 @@ DIST="$ROOT/dist"
 pin() { node -p "require('$ROOT/upstream.json')['$1']['$2']"; }
 step() { printf '\n==> %s\n' "$*"; }
 
+# Run a network command, trying again after a short wait if it fails.
+retry() {
+    local attempt
+    for attempt in 1 2 3 4; do
+        "$@" && return 0
+        [ "$attempt" = 4 ] && break
+        echo "  failed (attempt $attempt of 4), retrying in $((attempt * 5)) s: $1 $2" >&2
+        sleep $((attempt * 5))
+    done
+    return 1
+}
+
 # Clone one upstream repository at its pinned tag and check the commit.
 fetch() {
     local name="$1" dir="$WORK/$1"
     local repo tag commit
     repo="$(pin "$name" repo)"; tag="$(pin "$name" tag)"; commit="$(pin "$name" commit)"
     if [ ! -d "$dir/.git" ]; then
-        git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$tag" "$repo" "$dir"
+        rm -rf "$dir"
+        retry git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$tag" "$repo" "$dir"
     fi
     local head; head="$(git -C "$dir" rev-parse HEAD)"
     if [ "$head" != "$commit" ]; then
