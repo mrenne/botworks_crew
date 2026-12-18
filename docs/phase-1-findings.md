@@ -10,7 +10,7 @@ What is not proven yet needs hands and hardware: flashing a real micro:bit V2 on
 
 ## What was tested
 
-`tests/offline-smoke.mjs` drives headless Chromium. It blocks every request that is not to the local server, loads the app once, **stops the server**, reloads, and then checks the app. All 15 checks pass, against the plain build and against both start files from the zip.
+`tests/offline-smoke.mjs` drives headless Chromium. It blocks every request that is not to the local server, loads the app once, **stops the server**, reloads, and then checks the app. All 15 checks pass in three places: the build made in a sandbox with no access to MakeCode's servers (the numbers below), both start files from that zip, and the build GitHub Actions makes on every push.
 
 | Check | Result |
 | --- | --- |
@@ -61,7 +61,9 @@ The build removes that file. Robot programs then use the stock runtime that is a
 
 ### 3. Students must not add extensions
 
-Extensions from GitHub cannot load offline, and seven built-in ones (audio-recording, audio-samples, bitmap, datalogger, devices, flashlog, settings) need a runtime that is not in the offline cache, so Download would fail if a student added one. Radio, servo, Bluetooth, and the robot blocks are fine. Phase 2 should hide the Extensions button. A build on GitHub Actions, which has network access, may fill in the missing runtimes; that is not confirmed.
+Extensions from GitHub cannot load offline. In a build made without network access, seven built-in ones (audio-recording, audio-samples, bitmap, datalogger, devices, flashlog, settings) also lack a runtime in the offline cache, so Download would fail if a student added one. Radio, servo, Bluetooth, and the robot blocks are fine either way. Phase 2 should hide the Extensions button.
+
+The GitHub Actions build can reach MakeCode's servers and comes out larger: 289 files and 64 MB installed, against 271 files and 50 MB. The 18 extra files are most likely those missing runtimes, fetched during `pxt staticpkg`. That was not confirmed, because the build artifacts cannot be downloaded into the sandbox.
 
 ### 4. The address is part of the build
 
@@ -78,12 +80,14 @@ Saved programs live in the browser per address. The hosted app and the zip copy 
 
 ## Smaller notes
 
-- **Size.** 50 MB installed, 15 MB zipped. The stock static build is 240 MB; almost all of the saving is the docs folder.
+- **Size.** 50 MB installed and 15 MB zipped when built without network; 64 MB and 21 MB from GitHub Actions (see finding 3). The stock static build is 240 MB; almost all of the saving is the docs folder.
+- **The two builds are not byte-identical.** The starter program's `.hex` has 18,311 records from the sandbox build and 18,323 from GitHub Actions. Both pass every check. The cause is not known; a likely one is the version details MakeCode embeds in the file.
 - **Updates.** A new build is saved in the background and only takes over once every tab of the app is closed, so a class is never switched mid-lesson.
 - **Storage.** The page asks the browser to keep the saved copy when disk space runs low. Whether managed Chromebooks grant that is untested.
 - **Arenas.** botsim has one map, "Test Map" (an oval line track with two boxes). In 45 seconds of driving, the line sensors changed but the distance sensor stayed at 40 cm, its apparent maximum. Mission arenas and sensor tuning are Phase 2 work in our copy of botsim (`botsim/src/maps`).
 - **Upstream quirks the build works around.** Bundled extensions need a `targetVersions` entry or the target build crashes. `appTheme.docMenu` must stay an array for `pxt staticpkg`. The simulator's TypeScript build prints syntax errors, yet `sim.js` is byte-identical to the published one.
-- **Lockfile.** pxt-microbit has no lockfile, so its indirect dependencies are not pinned. The two same-day builds here produced the same build id.
+- **Lockfile.** pxt-microbit has no lockfile, so its indirect dependencies are not pinned. Two same-day sandbox builds produced the same build id.
+- **Build time.** Under 3 minutes on GitHub Actions, including the test.
 
 ## What still needs a person
 
